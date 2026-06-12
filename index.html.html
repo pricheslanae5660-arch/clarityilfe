@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clarity Life - Personal Wellness</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #1e293b;
+        }
+
+        .gradient-teal {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+        }
+
+        .gradient-mint {
+            background: linear-gradient(135deg, #10b981 0%, #6ee7b7 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(13, 148, 136, 0.2);
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            stroke: #10b981;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #047857;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #0d9488;
+            color: #0d9488;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 25px rgba(13, 148, 136, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-field {
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+            outline: none;
+        }
+
+        .strategy-card {
+            border-left: 4px solid #0d9488;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [currentTab, setCurrentTab] = useState('home');
+            const [journalEntries, setJournalEntries] = useState([]);
+            const [newEntry, setNewEntry] = useState('');
+            const [streakDays, setStreakDays] = useState(0);
+            const [showJournalForm, setShowJournalForm] = useState(false);
+            const [selectedStrategy, setSelectedStrategy] = useState(null);
+            const [checkedChallenges, setCheckedChallenges] = useState({});
+
+            const strategies = [
+                {
+                    id: 1,
+                    title: 'Mindfulness',
+                    icon: '🧘',
+                    description: 'Observe urges without judgment—like clouds passing through.',
+                    tactics: [
+                        'Pause and take 5 deep breaths',
+                        'Name the feeling without reacting',
+                        'Sit with discomfort for 2-3 minutes'
+                    ]
+                },
+                {
+                    id: 2,
+                    title: 'Movement',
+                    icon: '🏃',
+                    description: 'Redirect energy through physical activity.',
+                    tactics: [
+                        'Walk or run when urges spike',
+                        'Do a quick 10-20 minute workout',
+                        'Stretch, dance, or practice yoga'
+                    ]
+                },
+                {
+                    id: 3,
+                    title: 'Environment',
+                    icon: '🏠',
+                    description: 'Remove triggers and create supportive spaces.',
+                    tactics: [
+                        'Use content blockers and filters',
+                        'Spend time in public spaces',
+                        'Keep phone out of bedroom'
+                    ]
+                },
+                {
+                    id: 4,
+                    title: 'Redirect',
+                    icon: '📚',
+                    description: 'Engage your mind with meaningful activities.',
+                    tactics: [
+                        'Read or learn something new',
+                        'Engage in creative hobbies',
+                        'Practice meditation or prayer'
+                    ]
+                },
+                {
+                    id: 5,
+                    title: 'Connect',
+                    icon: '👥',
+                    description: 'Isolation intensifies urges. Connection reduces them.',
+                    tactics: [
+                        'Spend time with supportive friends',
+                        'Join groups with shared interests',
+                        'Have accountability check-ins'
+                    ]
+                },
+                {
+                    id: 6,
+                    title: 'Self-Care',
+                    icon: '😴',
+                    description: 'Basic wellness strengthens your willpower.',
+                    tactics: [
+                        'Get 7-9 hours of quality sleep',
+                        'Eat nutritious meals regularly',
+                        'Stay hydrated throughout the day'
+                    ]
+                }
+            ];
+
+            const dailyChallenges = [
+                '10-minute workout',
+                '5 minutes of meditation',
+                'Reach out to a friend',
+                'Do something creative',
+                'Take a walk outside',
+                'Journal your feelings',
+                'Read something inspiring'
+            ];
+
+            const addJournalEntry = () => {
+                if (newEntry.trim()) {
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    setJournalEntries([{ text: newEntry, date: dateStr, time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }, ...journalEntries]);
+                    setNewEntry('');
+                    setShowJournalForm(false);
+                }
+            };
+
+            const handleStreak = () => {
+                setStreakDays(streakDays + 1);
+            };
+
+            const toggleChallenge = (idx) => {
+                setCheckedChallenges(prev => ({
+                    ...prev,
+                    [idx]: !prev[idx]
+                }));
+            };
+
+            return (
+                <div className="min-h-screen pb-20">
+                    {/* Header */}
+                    <header className="relative overflow-hidden">
+                        <div className="absolute inset-0 gradient-teal opacity-90"></div>
+                        <div className="relative max-w-6xl mx-auto px-4 py-12 md:py-16">
+                            <div className="flex items-center gap-3 mb-2">
+                                <span className="text-4xl">🌱</span>
+                                <div>
+                                    <h1 className="text-4xl md:text-5xl font-bold text-white">Clarity Life</h1>
+                                    <p className="text-teal-100 text-lg mt-1">Your journey to mental clarity and freedom</p>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Navigation */}
+                    <div className="sticky top-0 bg-white shadow-lg z-50">
+                        <nav className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
+                            {[
+                                { id: 'home', label: 'Home', icon: '🏠' },
+                                { id: 'strategies', label: 'Strategies', icon: '💡' },
+                                { id: 'journal', label: 'Journal', icon: '📝' },
+                                { id: 'progress', label: 'Progress', icon: '📈' }
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setCurrentTab(tab.id)}
+                                    className={`flex items-center gap-2 px-6 py-4 font-semibold border-b-4 transition whitespace-nowrap ${
+                                        currentTab === tab.id
+                                            ? 'tab-active text-teal-600 border-teal-600'
+                                            : 'text-gray-600 border-transparent hover:text-teal-600'
+                                    }`}
+                                >
+                                    <span className="text-xl">{tab.icon}</span>
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+
+                    {/* Main Content */}
+                    <main className="max-w-6xl mx-auto px-4 py-10">
+                        {/* HOME TAB */}
+                        {currentTab === 'home' && (
+                            <div className="space-y-8 fade-in">
+                                {/* Welcome Section */}

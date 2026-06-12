@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clarity Life - Personal Wellness</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #1e293b;
+        }
+
+        .gradient-teal {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+        }
+
+        .gradient-mint {
+            background: linear-gradient(135deg, #10b981 0%, #6ee7b7 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(13, 148, 136, 0.2);
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            stroke: #10b981;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #047857;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #0d9488;
+            color: #0d9488;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 25px rgba(13, 148, 136, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-field {
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+            outline: none;
+        }
+
+        .strategy-card {
+            border-left: 4px solid #0d9488;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [currentTab, setCurrentTab] = useState('home');
+            const [journalEntries, setJournalEntries] = useState([]);
+            const [newEntry, setNewEntry] = useState('');
+            const [streakDays, setStreakDays] = useState(0);
+            const [showJournalForm, setShowJournalForm] = useState(false);
+            const [selectedStrategy, setSelectedStrategy] = useState(null);
+            const [checkedChallenges, setCheckedChallenges] = useState({});
+
+            const strategies = [
+                {
+                    id: 1,
+                    title: 'Mindfulness',
+                    icon: '🧘',
+                    description: 'Observe urges without judgment—like clouds passing through.',
+                    tactics: [
+                        'Pause and take 5 deep breaths',
+                        'Name the feeling without reacting',
+                        'Sit with discomfort for 2-3 minutes'
+                    ]
+                },
+                {
+                    id: 2,
+                    title: 'Movement',
+                    icon: '🏃',
+                    description: 'Redirect energy through physical activity.',
+                    tactics: [
+                        'Walk or run when urges spike',
+                        'Do a quick 10-20 minute workout',
+                        'Stretch, dance, or practice yoga'
+                    ]
+                },
+                {
+                    id: 3,
+                    title: 'Environment',
+                    icon: '🏠',
+                    description: 'Remove triggers and create supportive spaces.',
+                    tactics: [
+                        'Use content blockers and filters',
+                        'Spend time in public spaces',
+                        'Keep phone out of bedroom'
+                    ]
+                },
+                {
+                    id: 4,
+                    title: 'Redirect',
+                    icon: '📚',
+                    description: 'Engage your mind with meaningful activities.',
+                    tactics: [
+                        'Read or learn something new',
+                        'Engage in creative hobbies',
+                        'Practice meditation or prayer'
+                    ]
+                },
+                {
+                    id: 5,
+                    title: 'Connect',
+                    icon: '👥',
+                    description: 'Isolation intensifies urges. Connection reduces them.',
+                    tactics: [
+                        'Spend time with supportive friends',
+                        'Join groups with shared interests',
+                        'Have accountability check-ins'
+                    ]
+                },
+                {
+                    id: 6,
+                    title: 'Self-Care',
+                    icon: '😴',
+                    description: 'Basic wellness strengthens your willpower.',
+                    tactics: [
+                        'Get 7-9 hours of quality sleep',
+                        'Eat nutritious meals regularly',
+                        'Stay hydrated throughout the day'
+                    ]
+                }
+            ];
+
+            const dailyChallenges = [
+                '10-minute workout',
+                '5 minutes of meditation',
+                'Reach out to a friend',
+                'Do something creative',
+                'Take a walk outside',
+                'Journal your feelings',
+                'Read something inspiring'
+            ];
+
+            const addJournalEntry = () => {
+                if (newEntry.trim()) {
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    setJournalEntries([{ text: newEntry, date: dateStr, time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }, ...journalEntries]);
+                    setNewEntry('');
+                    setShowJournalForm(false);
+                }
+            };
+
+            const handleStreak = () => {
+                setStreakDays(streakDays + 1);
+            };
+
+            const toggleChallenge = (idx) => {
+                setCheckedChallenges(prev => ({
+                    ...prev,
+                    [idx]: !prev[idx]
+                }));
+            };
+
+            return (
+                <div className="min-h-screen pb-20">
+                    {/* Header */}
+                    <header className="relative overflow-hidden">
+                        <div className="absolute inset-0 gradient-teal opacity-90"></div>
+                        <div className="relative max-w-6xl mx-auto px-4 py-12 md:py-16">
+                            <div className="flex items-center gap-3 mb-2">
+                                <span className="text-4xl">🌱</span>
+                                <div>
+                                    <h1 className="text-4xl md:text-5xl font-bold text-white">Clarity Life</h1>
+                                    <p className="text-teal-100 text-lg mt-1">Your journey to mental clarity and freedom</p>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Navigation */}
+                    <div className="sticky top-0 bg-white shadow-lg z-50">
+                        <nav className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
+                            {[
+                                { id: 'home', label: 'Home', icon: '🏠' },
+                                { id: 'strategies', label: 'Strategies', icon: '💡' },
+                                { id: 'journal', label: 'Journal', icon: '📝' },
+                                { id: 'progress', label: 'Progress', icon: '📈' }
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setCurrentTab(tab.id)}
+                                    className={`flex items-center gap-2 px-6 py-4 font-semibold border-b-4 transition whitespace-nowrap ${
+                                        currentTab === tab.id
+                                            ? 'tab-active text-teal-600 border-teal-600'
+                                            : 'text-gray-600 border-transparent hover:text-teal-600'
+                                    }`}
+                                >
+                                    <span className="text-xl">{tab.icon}</span>
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+
+                    {/* Main Content */}
+                    <main className="max-w-6xl mx-auto px-4 py-10">
+                        {/* HOME TAB */}
+                        {currentTab === 'home' && (
+                            <div className="space-y-8 fade-in">
+                                {/* Welcome Section */}
+                                <div className="glass-effect rounded-2xl p-8 md:p-12 border border-teal-100">
+                                    <h2 className="text-3xl font-bold text-slate-900 mb-4">Welcome Back</h2>
+                                    <p className="text-lg text-gray-700 mb-4 leading-relaxed">
+                                        You've chosen to take control of your life. That takes courage. This journey is about <span className="font-semibold text-teal-600">clarity, freedom, and growth</span>—building a version of yourself aligned with your values.
+                                    </p>
+                                    <p className="text-gray-700 leading-relaxed">
+                                        Every moment of resistance makes you stronger. Every setback is a learning opportunity. Progress isn't linear, but it is possible.
+                                    </p>
+                                </div>
+
+                                {/* Quick Stats */}
+                                <div className="grid md:grid-cols-3 gap-6">
+                                    <div className="glass-effect rounded-xl p-6 border border-teal-100 stat-box">
+                                        <div className="text-4xl mb-2">🔥</div>
+                                        <p className="text-sm text-gray-600 mb-2">Current Streak</p>
+                                        <p className="text-5xl font-bold text-teal-600">{streakDays}</p>
+                                        <p className="text-xs text-gray-500 mt-2">days strong</p>
+                                    </div>
+                                    <div className="glass-effect rounded-xl p-6 border border-teal-100 stat-box">
+                                        <div className="text-4xl mb-2">📝</div>
+                                        <p className="text-sm text-gray-600 mb-2">Reflections</p>
+                                        <p className="text-5xl font-bold text-emerald-600">{journalEntries.length}</p>
+                                        <p className="text-xs text-gray-500 mt-2">entries logged</p>
+                                    </div>
+                                    <div className="glass-effect rounded-xl p-6 border border-teal-100 stat-box">
+                                        <div className="text-4xl mb-2">💎</div>
+                                        <p className="text-sm text-gray-600 mb-2">Tools Learned</p>
+                                        <p className="text-5xl font-bold text-amber-600">{strategies.length}</p>
+                                        <p className="text-xs text-gray-500 mt-2">strategies unlocked</p>
+                                    </div>
+                                </div>
+
+                                {/* CTA Grid */}
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <button
+                                        onClick={() => { setCurrentTab('strategies'); setSelectedStrategy(null); }}
+                                        className="btn-primary rounded-xl p-8 text-left hover:shadow-xl"
+                                    >
+                                        <div className="text-3xl mb-2">💡</div>
+                                        <h3 className="text-2xl font-bold mb-2">Explore Strategies</h3>
+                                        <p className="text-teal-100">Discover 6 powerful techniques</p>
+                                    </button>
+                                    <button
+                                        onClick={() => setCurrentTab('progress')}
+                                        className="gradient-mint rounded-xl p-8 text-left text-white hover:shadow-xl"
+                                    >
+                                        <div className="text-3xl mb-2">🎯</div>
+                                        <h3 className="text-2xl font-bold mb-2">Track Progress</h3>
+                                        <p className="text-emerald-100">Log your wins and celebrate</p>
+                                    </button>
+                                </div>
+
+                                {/* Key Points */}
+                                <div className="glass-effect rounded-xl p-8 border-l-4 border-teal-600">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-4">Why This Matters</h3>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <div className="flex gap-3">
+                                            <span className="text-2xl">✓</span>
+                                            <div>
+                                                <p className="font-semibold text-gray-800">Rewire Your Brain</p>
+                                                <p className="text-sm text-gray-600">Neural pathways change with repetition</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <span className="text-2xl">✓</span>
+                                            <div>
+                                                <p className="font-semibold text-gray-800">Reclaim Your Time</p>
+                                                <p className="text-sm text-gray-600">Hours back for what matters</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <span className="text-2xl">✓</span>
+                                            <div>
+                                                <p className="font-semibold text-gray-800">Better Relationships</p>
+                                                <p className="text-sm text-gray-600">More presence and connection</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <span className="text-2xl">✓</span>
+                                            <div>
+                                                <p className="font-semibold text-gray-800">Authentic Self</p>
+                                                <p className="text-sm text-gray-600">Live aligned with your values</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STRATEGIES TAB */}
+                        {currentTab === 'strategies' && (
+                            <div className="fade-in">
+                                {selectedStrategy ? (
+                                    <div className="slide-in">
+                                        <button
+                                            onClick={() => setSelectedStrategy(null)}
+                                            className="flex items-center gap-2 text-teal-600 hover:text-teal-700 font-semibold mb-6 text-lg"
+                                        >
+                                            ← Back to Strategies
+                                        </button>
+                                        <div className="glass-effect rounded-2xl p-8 md:p-12 border border-teal-100">
+                                            <div className="flex items-start gap-4 mb-6">
+                                                <span className="text-6xl">{strategies[selectedStrategy - 1].icon}</span>
+                                                <div>
+                                                    <h2 className="text-4xl font-bold text-slate-900">{strategies[selectedStrategy - 1].title}</h2>
+                                                    <p className="text-gray-600 mt-2">{strategies[selectedStrategy - 1].description}</p>
+                                                </div>
+                                            </div>
+                                            <div className="bg-teal-50 rounded-lg p-6 mt-8">
+                                                <h3 className="font-bold text-lg text-slate-900 mb-4">Practical Tactics</h3>
+                                                <ul className="space-y-3">
+                                                    {strategies[selectedStrategy - 1].tactics.map((tactic, idx) => (
+                                                        <li key={idx} className="flex gap-3 text-gray-700">
+                                                            <span className="text-teal-600 font-bold">●</span>
+                                                            <span>{tactic}</span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <h2 className="text-3xl font-bold text-white mb-8">6 Powerful Strategies</h2>
+                                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                            {strategies.map(strategy => (
+                                                <button
+                                                    key={strategy.id}
+                                                    onClick={() => setSelectedStrategy(strategy.id)}
+                                                    className="glass-effect rounded-xl p-6 border border-teal-100 strategy-card card-hover text-left hover:border-teal-300 transition"
+                                                >
+                                                    <div className="text-5xl mb-3">{strategy.icon}</div>
+                                                    <h3 className="font-bold text-xl text-slate-900 mb-2">{strategy.title}</h3>
+                                                    <p className="text-gray-600 text-sm mb-4">{strategy.description}</p>
+                                                    <span className="text-teal-600 font-semibold text-sm">Learn more →</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* JOURNAL TAB */}
+                        {currentTab === 'journal' && (
+                            <div className="fade-in space-y-6">
+                                <div className="glass-effect rounded-2xl p-8 md:p-12 border border-teal-100">
+                                    <h2 className="text-3xl font-bold text-slate-900 mb-2">Reflection Journal</h2>
+                                    <p className="text-gray-600 mb-6">Write freely. Journaling builds self-awareness and helps you track patterns.</p>
+
+                                    {!showJournalForm ? (
+                                        <button
+                                            onClick={() => setShowJournalForm(true)}
+                                            className="btn-primary px-6 py-3 rounded-lg font-semibold hover:shadow-lg"
+                                        >
+                                            ✏️ New Entry
+                                        </button>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <textarea
+                                                value={newEntry}
+                                                onChange={e => setNewEntry(e.target.value)}
+                                                placeholder="What's on your mind? How are you feeling? What triggered you? What helped?"
+                                                className="w-full input-field p-4 rounded-lg font-medium text-gray-700"
+                                                rows="6"
+                                            />
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={addJournalEntry}
+                                                    className="btn-primary px-6 py-3 rounded-lg font-semibold"
+                                                >
+                                                    Save Entry
+                                                </button>
+                                                <button
+                                                    onClick={() => { setShowJournalForm(false); setNewEntry(''); }}
+                                                    className="px-6 py-3 rounded-lg font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300"
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {journalEntries.length > 0 && (
+                                    <div className="space-y-4">
+                                        <h3 className="text-2xl font-bold text-white">Recent Reflections</h3>
+                                        {journalEntries.map((entry, idx) => (
+                                            <div key={idx} className="glass-effect rounded-lg p-6 border border-gray-200 slide-in">
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <span className="text-sm font-semibold text-teal-600">{entry.date}</span>
+                                                    <span className="text-xs text-gray-500">{entry.time}</span>
+                                                </div>
+                                                <p className="text-gray-700 leading-relaxed">{entry.text}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* PROGRESS TAB */}
+                        {currentTab === 'progress' && (
+                            <div className="fade-in space-y-8">
+                                <div className="glass-effect rounded-2xl p-8 md:p-12 border border-teal-100 text-center">
+                                    <h2 className="text-3xl font-bold text-slate-900 mb-8">Track Your Victory</h2>
+
+                                    <div className="mb-8">
+                                        <p className="text-7xl font-bold text-teal-600 mb-3">{streakDays}</p>
+                                        <p className="text-2xl text-gray-700 mb-2">Days of Victory</p>
+                                        <p className="text-gray-500">Since your last setback</p>
+                                    </div>
+
+                                    <button
+                                        onClick={handleStreak}
+                                        className="gradient-mint text-white px-10 py-4 rounded-lg font-bold text-xl hover:shadow-xl mb-4 mx-auto block"
+                                    >
+                                        🎉 Another Day Done!
+                                    </button>
+                                    <p className="text-gray-600 text-sm">Click when you've successfully resisted urges for the day</p>
+                                </div>
+
+                                <div className="glass-effect rounded-2xl p-8 border border-teal-100">
+                                    <h3 className="text-2xl font-bold text-slate-900 mb-6">Daily Challenges</h3>
+                                    <div className="grid gap-3">
+                                        {dailyChallenges.map((challenge, idx) => (
+                                            <label key={idx} className="flex items-center p-4 rounded-lg bg-gradient-to-r from-teal-50 to-emerald-50 hover:shadow-md cursor-pointer transition">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={checkedChallenges[idx] || false}
+                                                    onChange={() => toggleChallenge(idx)}
+                                                    className="w-5 h-5 text-teal-600 rounded cursor-pointer accent-teal-600"
+                                                />
+                                                <span className={`ml-4 font-semibold transition ${checkedChallenges[idx] ? 'text-teal-600 line-through' : 'text-gray-700'}`}>
+                                                    {challenge}
+                                                </span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                    <div className="mt-6 p-4 bg-emerald-50 rounded-lg">
+                                        <p className="text-emerald-900 font-semibold">{Object.values(checkedChallenges).filter(Boolean).length} of {dailyChallenges.length} completed today</p>
+                                    </div>
+                                </div>
+
+                                <div className="glass-effect rounded-2xl p-8 border border-teal-100">
+                                    <h3 className="text-2xl font-bold text-slate-900 mb-4">When You Need Support</h3>
+                                    <p className="text-gray-700 mb-4">If you're struggling, reaching out is strength:</p>
+                                    <div className="space-y-2 text-gray-700">
+                                        <p>💬 Talk to a therapist or counselor</p>
+                                        <p>👥 Join a support group or accountability partner</p>
+                                        <p>❤️ Confide in a trusted friend or mentor</p>
+                                        <p>🌱 Practice self-compassion—you're human</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
